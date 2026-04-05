@@ -1,0 +1,56 @@
+---
+# Deploy Smart Inventory via Docker Compose on an Azure Ubuntu VM (or any Linux Docker host).
+#
+# From your workstation (repo root), after populating inventory:
+#   cd infra/ansible
+#   ansible-playbook -i inventory.ini deploy.yml
+#
+# inventory.ini example:
+#   [smart_inventory]
+#   203.0.113.10 ansible_user=abdoadmin ansible_ssh_private_key_file=~/.ssh/id_rsa
+#
+# Target the group below in your inventory file.
+
+- name: Deploy Smart Inventory (Docker Compose)
+  hosts: smart_inventory
+  become: true
+  vars:
+    smart_inventory_root: /opt/smart-inventory
+  tasks:
+    - name: Install Docker via official convenience script
+      ansible.builtin.shell: |
+        curl -fsSL https://get.docker.com -o /tmp/get-docker.sh
+        sh /tmp/get-docker.sh
+      args:
+        creates: /usr/bin/docker
+
+    - name: Ensure Docker service is enabled and running
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Create application directory
+      ansible.builtin.file:
+        path: "{{ smart_inventory_root }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy Smart Inventory project to server
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../"
+        dest: "{{ smart_inventory_root }}/"
+        mode: preserve
+
+    - name: Build images and start stack
+      ansible.builtin.command:
+        argv:
+          - docker
+          - compose
+          - -f
+          - "{{ smart_inventory_root }}/infra/docker/docker-compose.yml"
+          - up
+          - -d
+          - --build
+      args:
+        chdir: "{{ smart_inventory_root }}/infra/docker"

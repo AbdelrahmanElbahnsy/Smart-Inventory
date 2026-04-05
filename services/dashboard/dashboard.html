@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Inventory | Dark Mode</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="wrapper">
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-microchip fa-2x text-info mb-2"></i>
+                <h4 class="m-0 fw-bold">Smart Inventory</h4>
+            </div>
+
+            <ul class="list-unstyled components">
+                <li class="active">
+                    <a href="#" onclick="showSection('dashboard-sec', this)"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('products-sec', this)"><i class="fas fa-boxes-stacked"></i> <span>Inventory</span></a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('alerts-sec', this)">
+                        <i class="fas fa-bell"></i> <span>Alerts</span>
+                        <span class="badge rounded-pill bg-danger ms-auto" id="alert-badge">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showSection('reports-sec', this)"><i class="fas fa-file-excel"></i> <span>Reports</span></a>
+                </li>
+            </ul>
+
+            <div class="px-4 mt-5">
+                <a href="index.html" class="btn btn-outline-danger w-100 rounded-pill fw-bold shadow-sm d-flex align-items-center justify-content-center py-2" style="border-width: 2px;">
+                    <i class="fas fa-sign-out-alt me-2"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        <div id="content">
+            <nav class="navbar shadow-sm mb-4 p-3 rounded-bottom-3">
+                <div class="container-fluid d-flex justify-content-between align-items-center">
+                    <button type="button" id="sidebarCollapse" class="btn btn-info text-white border-0 shadow-sm px-3 py-2">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    
+                    <div class="d-flex align-items-center">
+                        <div class="text-end me-3">
+                            <p class="mb-0 fw-bold user-name" style="font-size: 15px;">System Admin</p>
+                            <small class="text-info fw-bold" style="font-size: 11px;"><i class="fas fa-circle me-1" style="font-size: 8px;"></i> Abdelrahman El-bahnsy </small>
+                        </div>
+                        <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 45px; height: 45px; font-weight: bold; font-size: 1.2rem;">AD</div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="container-fluid px-4">
+                <div id="dashboard-sec" class="content-section animate__animated animate__fadeIn">
+                    <div class="row g-4 mb-4" id="stats-container"></div>
+                    
+                    <div class="card shadow-sm p-4 mb-4 rounded-4">
+                        <h5 class="fw-bold mb-3 card-title-custom"><i class="fas fa-chart-area text-info me-2"></i> Stock Movement</h5>
+                        <div class="chart-container" style="height: 250px;"><canvas id="mainLineChart"></canvas></div>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-7">
+                            <div class="card shadow-sm p-4 rounded-4 h-100">
+                                <h5 class="fw-bold mb-3 card-title-custom"><i class="fas fa-chart-bar text-primary me-2"></i> Product Quantity Levels</h5>
+                                <div class="chart-container" style="height: 280px;"><canvas id="barChart"></canvas></div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="card shadow-sm p-4 rounded-4 h-100">
+                                <h5 class="fw-bold mb-3 card-title-custom"><i class="fas fa-chart-pie text-success me-2"></i> Stock Distribution</h5>
+                                <div class="chart-container" style="height: 280px;"><canvas id="donutChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="products-sec" class="content-section d-none animate__animated animate__fadeIn">
+                    <div class="card shadow-sm p-4 rounded-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="fw-bold m-0 card-title-custom"><i class="fas fa-box-open text-primary me-2"></i> Inventory Management</h4>
+                            <button class="btn btn-primary shadow-sm px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#addModal">
+                                <i class="fas fa-plus me-2"></i> Add Item
+                            </button>
+                        </div>
+                        <div class="table-responsive px-2">
+                            <table class="table custom-table text-center align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Code</th>
+                                        <th class="text-start">Product Name</th>
+                                        <th>Category</th>
+                                        <th>Unit Price</th>
+                                        <th>Qty</th>
+                                        <th>Total Value</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="products-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="alerts-sec" class="content-section d-none animate__animated animate__fadeIn">
+                    <div class="card shadow-sm p-4 rounded-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom border-secondary pb-3">
+                            <h4 class="fw-bold text-danger m-0">
+                                <i class="fas fa-bell me-2 animate__animated animate__swing animate__infinite animate__slower" style="animation-duration: 3s;"></i> Urgent System Alerts
+                            </h4>
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold" onclick="alert('All alerts marked as read!')">Mark all as read</button>
+                        </div>
+                        <div id="alerts-list"></div>
+                    </div>
+                </div>
+
+                <div id="reports-sec" class="content-section d-none animate__animated animate__fadeIn">
+                    <div class="text-center mb-5 mt-3">
+                        <h3 class="fw-bold text-white">Export Inventory Reports</h3>
+                        <p class="text-muted">Select the format to download or print your inventory data</p>
+                    </div>
+                    <div class="row justify-content-center g-4">
+                        <div class="col-md-5">
+                            <div class="report-box text-center">
+                                <div class="icon-wrapper icon-pdf shadow-sm"><i class="fas fa-print fa-2x"></i></div>
+                                <h5 class="fw-bold text-white mb-3">Print / PDF</h5>
+                                <button class="btn btn-primary px-4 py-2 fw-bold w-100 rounded-pill shadow-sm" onclick="window.print()">Print Report <i class="fas fa-print ms-2"></i></button>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="report-box text-center">
+                                <div class="icon-wrapper icon-excel shadow-sm"><i class="fas fa-file-excel fa-2x"></i></div>
+                                <h5 class="fw-bold text-white mb-3">Comprehensive Report (Excel)</h5>
+                                <button class="btn btn-success px-4 py-2 fw-bold w-100 rounded-pill shadow-sm" onclick="exportToCSV()">Download Report <i class="fas fa-download ms-2"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 custom-modal">
+                <div class="modal-header bg-primary text-white border-0">
+                    <h5 class="modal-title fw-bold">Add New Product</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="addForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Product Name</label>
+                            <input type="text" id="pName" class="form-control custom-input" required>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label fw-bold">Unit Price ($)</label>
+                                <input type="number" step="0.01" id="pPrice" class="form-control custom-input" required>
+                            </div>
+                            <div class="col">
+                                <label class="form-label fw-bold">Quantity</label>
+                                <input type="number" id="pStock" class="form-control custom-input" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Category</label>
+                            <div class="input-group">
+                                <select id="pCat" class="form-select custom-input" required></select>
+                                <button class="btn btn-outline-info" type="button" onclick="addNewCategory()"><i class="fas fa-plus"></i> New</button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm rounded-pill">Save to Database</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: smart-inventory-api
+  namespace: smart-inventory
+  labels:
+    app.kubernetes.io/name: smart-inventory-api
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: smart-inventory-api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

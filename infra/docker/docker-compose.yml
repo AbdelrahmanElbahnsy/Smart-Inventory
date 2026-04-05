@@ -1,0 +1,63 @@
+name: smart-inventory
+services:
+  smart-inventory-db:
+    image: postgres:17
+    container_name: smart-inventory-db
+    networks:
+      - smart-inventory-net
+    environment:
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: inventory123
+      POSTGRES_DB: inventory_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - smart_inventory_data:/var/lib/postgresql/data
+    restart: always
+
+  smart-inventory-api:
+    build: ../../services/backend
+    image: smart-inventory-backend:latest
+    container_name: smart-inventory-api
+    environment:
+      DATABASE_URL: postgresql://inventory:inventory123@smart-inventory-db:5432/inventory_db
+    ports:
+      - "9000:8000"
+    networks:
+      - smart-inventory-net
+    depends_on:
+      - smart-inventory-db
+    restart: always
+
+  smart-inventory-ui:
+    build: ../../services/dashboard
+    image: smart-inventory-frontend:latest
+    container_name: smart-inventory-ui
+    ports:
+      - "5500:80"
+    networks:
+      - smart-inventory-net
+    depends_on:
+      - smart-inventory-api
+    restart: always
+
+  smart-inventory-gateway:
+    image: nginx:1.25-alpine
+    container_name: smart-inventory-gateway
+    ports:
+      - "80:80"
+    volumes:
+      - ../../nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - smart-inventory-net
+    depends_on:
+      - smart-inventory-api
+      - smart-inventory-ui
+    restart: always
+
+networks:
+  smart-inventory-net:
+    driver: bridge
+
+volumes:
+  smart_inventory_data:

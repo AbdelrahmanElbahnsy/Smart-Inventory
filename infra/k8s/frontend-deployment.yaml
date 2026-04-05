@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smart-inventory-ui
+  namespace: smart-inventory
+  labels:
+    app.kubernetes.io/name: smart-inventory-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: smart-inventory-ui
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: smart-inventory-ui
+    spec:
+      containers:
+        - name: ui
+          image: smart-inventory-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80

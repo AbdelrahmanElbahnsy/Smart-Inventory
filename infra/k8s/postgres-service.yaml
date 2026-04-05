@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: smart-inventory-db
+  namespace: smart-inventory
+  labels:
+    app.kubernetes.io/name: smart-inventory-db
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: smart-inventory-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
